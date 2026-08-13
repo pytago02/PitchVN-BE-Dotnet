@@ -1,0 +1,6 @@
+@pitch_vn_be_dotnet_HostAddress = http://localhost:5219
+
+GET {{pitch_vn_be_dotnet_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
