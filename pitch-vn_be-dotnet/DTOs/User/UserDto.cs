@@ -9,7 +9,7 @@ namespace pitch_vn_be_dotnet.DTOs.User
         public string? PhoneNumber { get; set; }
         public string? Status { get; set; }
         public DateTime? LastLoginAt { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
     }
 }

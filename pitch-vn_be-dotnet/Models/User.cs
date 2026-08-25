@@ -7,34 +7,38 @@ namespace pitch_vn_be_dotnet.Models
     [Table("users")]
     public class User
     {
-        [Key]
         [Column("id")]
+        [Key]
         public Guid Id { get; set; }
 
+        [Column("username")]
+        public string? Username { get; set; }
+
+        [Column("password_hash")]
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string? PasswordHash { get; set; }
+
         [Column("email")]
-        [StringLength(150)]
         public string? Email { get; set; }
 
-        [Column("phone_number")]
-        [StringLength(15)]
-        public string? PhoneNumber { get; set; }
+        [Column("phone")]
+        public string? Phone { get; set; }
 
-        [Required]
-        [Column("password_hash")]
-        [StringLength(255)]
-        public string PasswordHash { get; set; } = null!;
-
-        [Column("status")]
-        [StringLength(20)]
-        public string? Status { get; set; } = "active";
-
-        [Column("last_login_at")]
-        public DateTime? LastLoginAt { get; set; }
+        [Column("role", TypeName = "user_role")]
+        public string? Role { get; set; }
 
         [Column("created_at")]
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? CreatedAt { get; set; }
+
+        [Column("is_deleted")]
+        public bool? IsDeleted { get; set; }
 
         [Column("updated_at")]
-        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? UpdatedAt { get; set; }
+
+        [Column("updated_by")]
+        public Guid? UpdatedBy { get; set; }
+
     }
 }
+

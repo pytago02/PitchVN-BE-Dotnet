@@ -1,17 +1,13 @@
-using System.ComponentModel.DataAnnotations;
+using System;
 
 namespace pitch_vn_be_dotnet.DTOs.User
 {
     public class CreateUserDto
     {
-        [StringLength(150)]
+        public string? Username { get; set; }
+        public string? PasswordHash { get; set; }
         public string? Email { get; set; }
-
-        [StringLength(15)]
-        public string? PhoneNumber { get; set; }
-
-        [Required]
-        [StringLength(255)]
-        public string Password { get; set; } = null!;
+        public string? Phone { get; set; }
+        public string? Role { get; set; }
     }
 }

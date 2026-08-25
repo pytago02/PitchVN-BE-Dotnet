@@ -1,76 +1,57 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using pitch_vn_be_dotnet.Services.UserService;
 using pitch_vn_be_dotnet.DTOs.User;
-using pitch_vn_be_dotnet.Services.Interfaces;
 
 namespace pitch_vn_be_dotnet.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
+    [Route("api/v1/[controller]")]
     public class UsersController : ControllerBase
     {
-        private readonly IUserService _userService;
+        private readonly IUserService _service;
 
-        public UsersController(IUserService userService)
+        public UsersController(IUserService service)
         {
-            _userService = userService;
+            _service = service;
         }
 
-        // GET: api/users
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetUsers()
+        public async Task<IActionResult> GetAll()
         {
-            var users = await _userService.GetAllUsersAsync();
-            return Ok(users);
+            return Ok(await _service.GetAllAsync());
         }
 
-        // GET: api/users/{id}
         [HttpGet("{id}")]
-        public async Task<ActionResult<UserDto>> GetUser(Guid id)
+        public async Task<IActionResult> GetById(Guid id)
         {
-            var user = await _userService.GetUserByIdAsync(id);
-            if (user == null)
-            {
-                return NotFound(new { message = "Không tìm thấy User" });
-            }
-            return Ok(user);
+            var entity = await _service.GetByIdAsync(id);
+            if (entity == null) return NotFound();
+            return Ok(entity);
         }
 
-        // POST: api/users
         [HttpPost]
-        public async Task<ActionResult<UserDto>> CreateUser([FromBody] CreateUserDto createData)
+        public async Task<IActionResult> Create([FromBody] CreateUserDto dto)
         {
-            var createdUser = await _userService.CreateUserAsync(createData);
-            return CreatedAtAction(nameof(GetUser), new { id = createdUser.Id }, createdUser);
+            var entity = await _service.CreateAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = entity.Id }, entity);
         }
 
-        // PUT: api/users/{id}
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserDto updateData)
+        public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUserDto dto)
         {
-            var updatedUser = await _userService.UpdateUserAsync(id, updateData);
-
-            if (updatedUser == null)
-            {
-                return NotFound(new { message = "Không tìm thấy User cần cập nhật" });
-            }
-
-            return Ok(new { message = "Cập nhật user thành công", data = updatedUser });
+            var entity = await _service.UpdateAsync(id, dto);
+            if (entity == null) return NotFound();
+            return Ok(entity);
         }
 
-        // DELETE: api/users/{id}
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUser(Guid id)
+        public async Task<IActionResult> Delete(Guid id)
         {
-            var success = await _userService.DeleteUserAsync(id);
-            if (!success)
-            {
-                return NotFound(new { message = "Không tìm thấy User cần xóa" });
-            }
-
-            return Ok(new { message = "Xóa user thành công" });
+            var result = await _service.DeleteAsync(id);
+            if (!result) return NotFound();
+            return NoContent();
         }
     }
 }
