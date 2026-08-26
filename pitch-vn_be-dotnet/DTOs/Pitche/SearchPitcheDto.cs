@@ -21,6 +21,6 @@ namespace pitch_vn_be_dotnet.DTOs.Pitche
         public TimeSpan? EndTime { get; set; } // Optional: specific end time
 
         // Utilities filter
-        public string? Facilities { get; set; } // Comma separated list of facilities, e.g. "wifi,parking"
+        public string? Facilities { get; set; } // Comma-separated facility UUIDs.
     }
 }

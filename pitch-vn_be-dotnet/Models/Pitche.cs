@@ -48,7 +48,7 @@ namespace pitch_vn_be_dotnet.Models
         public string? OpenHours { get; set; }
 
         [Column("facilities")]
-        public string? Facilities { get; set; }
+        public List<Guid> Facilities { get; set; } = new();
 
         [Column("rating")]
         public double? Rating { get; set; }

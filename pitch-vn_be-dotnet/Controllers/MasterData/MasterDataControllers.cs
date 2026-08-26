@@ -35,6 +35,12 @@ namespace pitch_vn_be_dotnet.Controllers.MasterData
     }
 
     [Route("api/v1/[controller]")]
+    public class FacilitiesController : BaseMasterDataController<Facility>
+    {
+        public FacilitiesController(IMasterDataService<Facility> service) : base(service) { }
+    }
+
+    [Route("api/v1/[controller]")]
     public class PaymentMethodsController : BaseMasterDataController<PaymentMethod>
     {
         public PaymentMethodsController(IMasterDataService<PaymentMethod> service) : base(service) { }

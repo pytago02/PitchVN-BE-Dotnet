@@ -1,12 +1,38 @@
 using Microsoft.EntityFrameworkCore;
 using pitch_vn_be_dotnet.Models;
 using System.Linq;
+using System.Text.Json;
 using pitch_vn_be_dotnet.Models.MasterData;
 
 namespace pitch_vn_be_dotnet.Data
 {
     public class AppDbContext : DbContext
     {
+        private static List<Guid> DeserializeFacilityIds(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return new List<Guid>();
+
+            try
+            {
+                using var document = JsonDocument.Parse(value);
+                if (document.RootElement.ValueKind != JsonValueKind.Array)
+                    return new List<Guid>();
+
+                return document.RootElement
+                    .EnumerateArray()
+                    .Where(item => item.ValueKind == JsonValueKind.String
+                        && Guid.TryParse(item.GetString(), out _))
+                    .Select(item => Guid.Parse(item.GetString()!))
+                    .ToList();
+            }
+            catch (JsonException)
+            {
+                // Legacy rows are handled by migration_002_facilities.sql.
+                // Returning an empty collection keeps old malformed values from breaking GET /pitches.
+                return new List<Guid>();
+            }
+        }
+
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
@@ -34,6 +60,7 @@ namespace pitch_vn_be_dotnet.Data
         public DbSet<Foot> Foots { get; set; }
         public DbSet<Rank> Ranks { get; set; }
         public DbSet<PitchType> PitchTypes { get; set; }
+        public DbSet<Facility> Facilities { get; set; }
         public DbSet<PaymentMethod> PaymentMethods { get; set; }
         public DbSet<ChallengeType> ChallengeTypes { get; set; }
         public DbSet<ChallengeIndividualSubtype> ChallengeIndividualSubtypes { get; set; }
@@ -70,6 +97,13 @@ namespace pitch_vn_be_dotnet.Data
             modelBuilder.Entity<PostLike>()
                 .HasIndex(pl => new { pl.PostId, pl.UserId })
                 .IsUnique();
+
+            modelBuilder.Entity<Pitche>()
+                .Property(p => p.Facilities)
+                .HasConversion(
+                    facilities => JsonSerializer.Serialize(facilities ?? new List<Guid>(), (JsonSerializerOptions?)null),
+                    value => DeserializeFacilityIds(value))
+                .HasColumnType("jsonb");
         }
     }
 }

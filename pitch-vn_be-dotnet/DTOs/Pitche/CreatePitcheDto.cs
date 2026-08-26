@@ -16,7 +16,7 @@ namespace pitch_vn_be_dotnet.DTOs.Pitche
         public string? Images { get; set; }
         public string? Description { get; set; }
         public string? OpenHours { get; set; }
-        public string? Facilities { get; set; }
+        public List<Guid>? Facilities { get; set; }
         public double? Rating { get; set; }
         public int? ReviewCount { get; set; }
         public int? MinPrice { get; set; }

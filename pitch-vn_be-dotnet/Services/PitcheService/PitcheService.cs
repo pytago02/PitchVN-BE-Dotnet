@@ -44,6 +44,7 @@ namespace pitch_vn_be_dotnet.Services.PitcheService
         public async Task<IEnumerable<Pitche>> SearchAsync(SearchPitcheDto dto)
         {
             var query = _context.Pitches.AsQueryable();
+            var requestedFacilityIds = new List<Guid>();
 
             if (!string.IsNullOrEmpty(dto.City))
                 query = query.Where(p => p.City != null && p.City.ToLower().Contains(dto.City.ToLower()));
@@ -56,12 +57,11 @@ namespace pitch_vn_be_dotnet.Services.PitcheService
 
             if (!string.IsNullOrEmpty(dto.Facilities))
             {
-                var facilities = dto.Facilities.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                foreach (var f in facilities)
-                {
-                    var facility = f.Trim().ToLower();
-                    query = query.Where(p => p.Facilities != null && p.Facilities.ToLower().Contains(facility));
-                }
+                requestedFacilityIds = dto.Facilities
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(value => Guid.TryParse(value.Trim(), out var id) ? id : Guid.Empty)
+                    .Where(id => id != Guid.Empty)
+                    .ToList();
             }
 
             if (dto.Date.HasValue)
@@ -88,6 +88,13 @@ namespace pitch_vn_be_dotnet.Services.PitcheService
             }
 
             var results = await query.ToListAsync();
+
+            if (requestedFacilityIds.Count > 0)
+            {
+                results = results
+                    .Where(p => requestedFacilityIds.All(id => p.Facilities.Contains(id)))
+                    .ToList();
+            }
 
             if (dto.Lat.HasValue && dto.Lng.HasValue && dto.Radius.HasValue)
             {
@@ -119,7 +126,7 @@ namespace pitch_vn_be_dotnet.Services.PitcheService
                 Images = dto.Images,
                 Description = dto.Description,
                 OpenHours = dto.OpenHours,
-                Facilities = dto.Facilities,
+                Facilities = dto.Facilities ?? new List<Guid>(),
                 Rating = dto.Rating,
                 ReviewCount = dto.ReviewCount,
                 MinPrice = dto.MinPrice,
@@ -147,7 +154,7 @@ namespace pitch_vn_be_dotnet.Services.PitcheService
             entity.Images = dto.Images;
             entity.Description = dto.Description;
             entity.OpenHours = dto.OpenHours;
-            entity.Facilities = dto.Facilities;
+            entity.Facilities = dto.Facilities ?? new List<Guid>();
             entity.Rating = dto.Rating;
             entity.ReviewCount = dto.ReviewCount;
             entity.MinPrice = dto.MinPrice;
