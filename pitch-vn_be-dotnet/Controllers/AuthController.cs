@@ -132,25 +132,100 @@ namespace pitch_vn_be_dotnet.Controllers
         }
         
         [HttpPost("login-facebook")]
-        public IActionResult LoginFacebook([FromBody] FbLoginRequest request)
+        public async Task<IActionResult> LoginFacebook([FromBody] FbLoginRequest request)
         {
-            // Mock Facebook verification
-            var user = new User
+            if (string.IsNullOrWhiteSpace(request.Token))
+                return BadRequest(new { message = "Token không hợp lệ." });
+
+            // 1. Xác thực accessToken với Facebook Graph API
+            string fbUserId;
+            string fbName;
+            string fbEmail;
+
+            using var httpClient = new System.Net.Http.HttpClient();
+            var fbApiUrl = $"https://graph.facebook.com/me?fields=id,name,email&access_token={Uri.EscapeDataString(request.Token)}";
+            
+            System.Net.Http.HttpResponseMessage fbResponse;
+            try
             {
-                Id = Guid.NewGuid(),
-                Username = "fb_user",
+                fbResponse = await httpClient.GetAsync(fbApiUrl);
+            }
+            catch
+            {
+                return StatusCode(502, new { message = "Không thể kết nối đến Facebook." });
+            }
+
+            if (!fbResponse.IsSuccessStatusCode)
+                return Unauthorized(new { message = "Token Facebook không hợp lệ hoặc đã hết hạn." });
+
+            var fbJson = await fbResponse.Content.ReadAsStringAsync();
+            var fbData = System.Text.Json.JsonDocument.Parse(fbJson).RootElement;
+
+            if (!fbData.TryGetProperty("id", out var idProp))
+                return Unauthorized(new { message = "Không thể lấy thông tin từ Facebook." });
+
+            fbUserId = idProp.GetString() ?? "";
+            fbName = fbData.TryGetProperty("name", out var nameProp) ? (nameProp.GetString() ?? "Facebook User") : "Facebook User";
+            fbEmail = fbData.TryGetProperty("email", out var emailProp) ? (emailProp.GetString() ?? "") : "";
+
+            // 2. Tìm user theo facebook_id
+            var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.FacebookId == fbUserId);
+
+            if (existingUser != null)
+            {
+                // User đã tồn tại → đăng nhập bình thường
+                var existingToken = GenerateJwtToken(existingUser);
+                return Ok(new
+                {
+                    token = existingToken,
+                    user = new
+                    {
+                        id = existingUser.Id,
+                        role = existingUser.Role,
+                        name = existingUser.Username,
+                        avatar = $"https://graph.facebook.com/{fbUserId}/picture?type=large",
+                        facebookProfileUrl = $"https://www.facebook.com/{fbUserId}"
+                    }
+                });
+            }
+
+            // 3. Chưa có user → tạo mới trong DB
+            var newUserId = Guid.NewGuid();
+            var username = $"fb_{fbUserId}";
+
+            var insertSql = @"
+                INSERT INTO users (id, username, password_hash, email, phone, role, facebook_id, created_at, is_deleted)
+                VALUES (@p0, @p1, @p2, @p3, @p4, @p5::user_role, @p6, @p7, @p8)";
+
+            await _context.Database.ExecuteSqlRawAsync(insertSql,
+                newUserId,
+                username,
+                "",           // password_hash trống vì đăng nhập bằng Facebook
+                fbEmail,
+                (object?)null,
+                "player",
+                fbUserId,
+                DateTime.UtcNow,
+                false);
+
+            var newUser = new User
+            {
+                Id = newUserId,
+                Username = fbName,
                 Role = "player"
             };
-            var token = GenerateJwtToken(user);
+
+            var newToken = GenerateJwtToken(newUser);
             return Ok(new
             {
-                token = token,
+                token = newToken,
                 user = new
                 {
-                    id = user.Id,
-                    role = user.Role,
-                    name = "Facebook User",
-                    avatar = "https://i.pravatar.cc/150"
+                    id = newUserId,
+                    role = "player",
+                    name = fbName,
+                    avatar = $"https://graph.facebook.com/{fbUserId}/picture?type=large",
+                    facebookProfileUrl = $"https://www.facebook.com/{fbUserId}"
                 }
             });
         }

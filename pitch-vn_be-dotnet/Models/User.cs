@@ -39,6 +39,9 @@ namespace pitch_vn_be_dotnet.Models
         [Column("updated_by")]
         public Guid? UpdatedBy { get; set; }
 
+        [Column("facebook_id")]
+        public string? FacebookId { get; set; }
+
     }
 }
 

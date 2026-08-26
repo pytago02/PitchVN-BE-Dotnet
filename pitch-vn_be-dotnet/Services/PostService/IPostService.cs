@@ -13,5 +13,12 @@ namespace pitch_vn_be_dotnet.Services.PostService
         Task<Post> CreateAsync(CreatePostDto dto);
         Task<Post> UpdateAsync(Guid id, UpdatePostDto dto);
         Task<bool> DeleteAsync(Guid id);
+
+        Task<(bool success, bool isLiked)> LikePostAsync(Guid postId, Guid userId);
+        Task<(bool success, bool isLiked)> UnlikePostAsync(Guid postId, Guid userId);
+        Task<bool> HasUserLikedAsync(Guid postId, Guid userId);
+        Task<bool> CommentPostAsync(Guid id, string content, Guid userId, Guid? replyToId = null);
+        Task<bool> RepostAsync(Guid id);
+        Task<bool> ShareAsync(Guid id);
     }
 }

@@ -22,6 +22,7 @@ namespace pitch_vn_be_dotnet.Data
         public DbSet<Challenge> Challenges { get; set; }
         public DbSet<Post> Posts { get; set; }
         public DbSet<PostInteraction> PostInteractions { get; set; }
+        public DbSet<PostLike> PostLikes { get; set; }
         public DbSet<ChatMessage> ChatMessages { get; set; }
         public DbSet<Tournament> Tournaments { get; set; }
         public DbSet<TournamentTeam> TournamentTeams { get; set; }
@@ -65,6 +66,10 @@ namespace pitch_vn_be_dotnet.Data
                 
             modelBuilder.Entity<ChallengeNeededPosition>()
                 .HasKey(c => new { c.ChallengeId, c.PositionId });
+
+            modelBuilder.Entity<PostLike>()
+                .HasIndex(pl => new { pl.PostId, pl.UserId })
+                .IsUnique();
         }
     }
 }

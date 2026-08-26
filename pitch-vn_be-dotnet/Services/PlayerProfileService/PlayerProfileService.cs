@@ -56,6 +56,18 @@ namespace pitch_vn_be_dotnet.Services.PlayerProfileService
             };
             _context.PlayerProfiles.Add(entity);
             await _context.SaveChangesAsync();
+
+            // Lưu vị trí thi đấu vào bảng join player_positions
+            if (dto.PositionIds != null && dto.PositionIds.Count > 0)
+            {
+                foreach (var positionId in dto.PositionIds)
+                {
+                    await _context.Database.ExecuteSqlRawAsync(
+                        "INSERT INTO player_positions (player_profile_id, position_id) VALUES (@p0, @p1) ON CONFLICT DO NOTHING",
+                        entity.Id, positionId);
+                }
+            }
+
             return entity;
         }
 

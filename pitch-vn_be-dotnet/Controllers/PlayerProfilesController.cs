@@ -1,6 +1,8 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using pitch_vn_be_dotnet.Data;
 using pitch_vn_be_dotnet.Services.PlayerProfileService;
 using pitch_vn_be_dotnet.DTOs.PlayerProfile;
 
@@ -11,10 +13,12 @@ namespace pitch_vn_be_dotnet.Controllers
     public class PlayerProfilesController : ControllerBase
     {
         private readonly IPlayerProfileService _service;
+        private readonly AppDbContext _context;
 
-        public PlayerProfilesController(IPlayerProfileService service)
+        public PlayerProfilesController(IPlayerProfileService service, AppDbContext context)
         {
             _service = service;
+            _context = context;
         }
 
         [HttpGet]
@@ -42,6 +46,11 @@ namespace pitch_vn_be_dotnet.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreatePlayerProfileDto dto)
         {
+            // Kiểm tra userId có tồn tại trong bảng users không
+            var userExists = await _context.Users.AnyAsync(u => u.Id == dto.UserId);
+            if (!userExists)
+                return Unauthorized(new { message = "Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại." });
+
             var entity = await _service.CreateAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = entity.Id }, entity);
         }

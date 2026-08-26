@@ -60,7 +60,18 @@ namespace pitch_vn_be_dotnet.Services.PostInteractionService
         {
             var entity = await _context.PostInteractions.FindAsync(id);
             if (entity == null) return false;
+            
             _context.PostInteractions.Remove(entity);
+            
+            if (entity.PostId.HasValue)
+            {
+                var post = await _context.Posts.FindAsync(entity.PostId.Value);
+                if (post != null)
+                {
+                    post.CommentsCount = Math.Max(0, (post.CommentsCount ?? 0) - 1);
+                }
+            }
+            
             await _context.SaveChangesAsync();
             return true;
         }
