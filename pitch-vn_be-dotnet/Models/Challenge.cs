@@ -35,11 +35,10 @@ namespace pitch_vn_be_dotnet.Models
         [Column("match_time")]
         public string? MatchTime { get; set; }
 
-        [Column("pitch_name")]
-        public string? PitchName { get; set; }
+        [Column("pitch_id")]
+        public Guid? PitchId { get; set; }
 
-        [Column("pitch_address")]
-        public string? PitchAddress { get; set; }
+        public Pitche? Pitch { get; set; }
 
         [Column("district")]
         public string? District { get; set; }

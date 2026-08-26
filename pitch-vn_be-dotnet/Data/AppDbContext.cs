@@ -98,6 +98,12 @@ namespace pitch_vn_be_dotnet.Data
                 .HasIndex(pl => new { pl.PostId, pl.UserId })
                 .IsUnique();
 
+            modelBuilder.Entity<Challenge>()
+                .HasOne(challenge => challenge.Pitch)
+                .WithMany()
+                .HasForeignKey(challenge => challenge.PitchId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             modelBuilder.Entity<Pitche>()
                 .Property(p => p.Facilities)
                 .HasConversion(

@@ -14,8 +14,7 @@ namespace pitch_vn_be_dotnet.DTOs.Challenge
         public Guid? ChallengeTypeId { get; set; }
         public string? Title { get; set; }
         public string? MatchTime { get; set; }
-        public string? PitchName { get; set; }
-        public string? PitchAddress { get; set; }
+        public Guid? PitchId { get; set; }
         public string? District { get; set; }
         public int? EstimatedPrice { get; set; }
         

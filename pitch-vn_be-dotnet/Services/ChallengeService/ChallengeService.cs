@@ -19,12 +19,16 @@ namespace pitch_vn_be_dotnet.Services.ChallengeService
 
         public async Task<IEnumerable<Challenge>> GetAllAsync()
         {
-            return await _context.Challenges.ToListAsync();
+            return await _context.Challenges
+                .Include(challenge => challenge.Pitch)
+                .ToListAsync();
         }
 
         public async Task<Challenge> GetByIdAsync(Guid id)
         {
-            return await _context.Challenges.FindAsync(id);
+            return await _context.Challenges
+                .Include(challenge => challenge.Pitch)
+                .FirstOrDefaultAsync(challenge => challenge.Id == id);
         }
 
         public async Task<Challenge> CreateAsync(CreateChallengeDto dto)
@@ -39,14 +43,13 @@ namespace pitch_vn_be_dotnet.Services.ChallengeService
                 ChallengeFormatId = dto.ChallengeFormatId ?? Guid.Empty,
                 MatchDate = dto.MatchDate,
                 MatchTime = dto.MatchTime,
-                PitchName = dto.PitchName,
-                PitchAddress = dto.PitchAddress,
+                PitchId = dto.PitchId,
                 District = dto.District,
                 ChallengeFeeSplitId = dto.ChallengeFeeSplitId,
                 EstimatedPrice = dto.EstimatedPrice,
                 NeededSlots = dto.NeededSlots,
                 Note = dto.Note,
-                HasPitchAlready = dto.HasPitchAlready,
+                HasPitchAlready = dto.PitchId.HasValue,
                 Status = dto.Status,
                 ApplicantsCount = dto.ApplicantsCount,
             };
@@ -67,14 +70,13 @@ namespace pitch_vn_be_dotnet.Services.ChallengeService
 // entity.ChallengeFormatId = dto.ChallengeFormatId ?? Guid.Empty;
             entity.MatchDate = dto.MatchDate;
             entity.MatchTime = dto.MatchTime;
-            entity.PitchName = dto.PitchName;
-            entity.PitchAddress = dto.PitchAddress;
+            entity.PitchId = dto.PitchId;
             entity.District = dto.District;
 // entity.ChallengeFeeSplitId = dto.ChallengeFeeSplitId;
             entity.EstimatedPrice = dto.EstimatedPrice;
             entity.NeededSlots = dto.NeededSlots;
             entity.Note = dto.Note;
-            entity.HasPitchAlready = dto.HasPitchAlready;
+            entity.HasPitchAlready = dto.PitchId.HasValue;
             entity.Status = dto.Status;
             entity.ApplicantsCount = dto.ApplicantsCount;
 

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("pitch-vn_be-dotnet")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ab2f048df01f183d480c0430af92596fcadbe485")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+214e21dc25370c9722f1ba236c50e08dce6d772e")]
 [assembly: System.Reflection.AssemblyProductAttribute("pitch-vn_be-dotnet")]
 [assembly: System.Reflection.AssemblyTitleAttribute("pitch-vn_be-dotnet")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
