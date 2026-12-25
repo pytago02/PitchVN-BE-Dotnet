@@ -27,6 +27,7 @@ builder.Services.AddDbContext<pitch_vn_be_dotnet.Data.AppDbContext>(options =>
 
 builder.Services.AddScoped<pitch_vn_be_dotnet.Services.UserService.IUserService, pitch_vn_be_dotnet.Services.UserService.UserService>();
 builder.Services.AddScoped<pitch_vn_be_dotnet.Services.PlayerProfileService.IPlayerProfileService, pitch_vn_be_dotnet.Services.PlayerProfileService.PlayerProfileService>();
+builder.Services.AddScoped<pitch_vn_be_dotnet.Services.FollowService.IFollowService, pitch_vn_be_dotnet.Services.FollowService.FollowService>();
 builder.Services.AddScoped<pitch_vn_be_dotnet.Services.PitcheService.IPitcheService, pitch_vn_be_dotnet.Services.PitcheService.PitcheService>();
 builder.Services.AddScoped<pitch_vn_be_dotnet.Services.SubPitcheService.ISubPitcheService, pitch_vn_be_dotnet.Services.SubPitcheService.SubPitcheService>();
 builder.Services.AddScoped<pitch_vn_be_dotnet.Services.TimeSlotService.ITimeSlotService, pitch_vn_be_dotnet.Services.TimeSlotService.TimeSlotService>();

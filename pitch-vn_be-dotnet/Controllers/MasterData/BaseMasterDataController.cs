@@ -21,7 +21,7 @@ namespace pitch_vn_be_dotnet.Controllers.MasterData
 
         [HttpGet]
         [Authorize]
-        public async Task<ActionResult<IEnumerable<TEntity>>> GetAll([FromQuery] bool includeInactive = false)
+        public virtual async Task<ActionResult<IEnumerable<TEntity>>> GetAll([FromQuery] bool includeInactive = false)
         {
             var items = await _service.GetAllAsync(includeInactive);
             return Ok(items);

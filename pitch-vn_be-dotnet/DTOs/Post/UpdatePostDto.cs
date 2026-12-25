@@ -9,6 +9,8 @@ namespace pitch_vn_be_dotnet.DTOs.Post
         public Guid? PostTypeId { get; set; }
         public string? Content { get; set; }
         public string? Images { get; set; }
+        /// <summary>public, followers hoặc friends.</summary>
+        public string? Visibility { get; set; }
         public string? Location { get; set; }
         public string? District { get; set; }
         public string? City { get; set; }

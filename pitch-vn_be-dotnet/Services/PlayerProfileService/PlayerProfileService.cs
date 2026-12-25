@@ -90,8 +90,7 @@ namespace pitch_vn_be_dotnet.Services.PlayerProfileService
             entity.EloScore = dto.EloScore;
             entity.MatchesPlayed = dto.MatchesPlayed;
             entity.MatchesWon = dto.MatchesWon;
-            entity.FollowersCount = dto.FollowersCount;
-            entity.FollowingCount = dto.FollowingCount;
+            // Số người theo dõi chỉ thay đổi qua FollowService
             entity.SocialLinks = !string.IsNullOrWhiteSpace(dto.SocialLinks) ? System.Text.Json.JsonDocument.Parse(dto.SocialLinks) : null;
             entity.IsPrivate = dto.IsPrivate;
 

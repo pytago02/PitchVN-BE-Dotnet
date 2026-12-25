@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using pitch_vn_be_dotnet.Models.MasterData;
 using pitch_vn_be_dotnet.Services.MasterDataService;
 
@@ -26,6 +29,11 @@ namespace pitch_vn_be_dotnet.Controllers.MasterData
     public class RanksController : BaseMasterDataController<Rank>
     {
         public RanksController(IMasterDataService<Rank> service) : base(service) { }
+
+        /// <summary>Khách chưa đăng nhập vẫn xem được hạng của tác giả bài viết.</summary>
+        [AllowAnonymous]
+        public override Task<ActionResult<IEnumerable<Rank>>> GetAll([FromQuery] bool includeInactive = false) =>
+            base.GetAll(includeInactive);
     }
 
     [Route("api/v1/[controller]")]

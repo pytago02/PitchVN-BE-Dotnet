@@ -62,5 +62,13 @@ namespace pitch_vn_be_dotnet.Models
         [Column("updated_by")]
         public Guid? UpdatedBy { get; set; }
 
+        /// <summary>Bài được trích dẫn. Vẫn giữ id khi bài đó đã bị xoá, để biết là từng có trích dẫn.</summary>
+        [Column("quoted_post_id")]
+        public Guid? QuotedPostId { get; set; }
+
+        /// <summary>Ai được xem: public, followers hoặc friends (xem PostVisibility).</summary>
+        [Column("visibility")]
+        public string Visibility { get; set; } = "public";
+
     }
 }
